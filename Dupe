@@ -1,0 +1,57 @@
+-- Services that your UI will likely need.
+local UserInputService = game:GetService("UserInputService")
+local TweenService = game:GetService("TweenService")
+local Players = game:GetService("Players")
+local PlayerGui = Players.LocalPlayer:WaitForChild("PlayerGui")
+
+-- Load the core spawner library from the source.
+local Spawner
+local success, result = pcall(function()
+	if not workspace:FindFirstChild("PetsPhysical") then
+		Instance.new("Folder", workspace).Name = "PetsPhysical"
+	end
+	Spawner = loadstring(game:HttpGet("https://codeberg.org/GrowAFilipino/GrowAGarden/raw/branch/main/Spawner.lua", true))()
+end)
+
+-- If the library fails to load, stop the script.
+if not success or not Spawner then
+	warn("Spawner Library could not be loaded. Details: " .. tostring(result))
+	return
+end
+
+-- A helper function to safely get data tables from the library.
+local function GetSafeData(fetchFunction)
+	local data = {}
+	local success, result = pcall(fetchFunction)
+	if success and type(result) == "table" then
+		data = result
+		table.sort(data)
+	end
+	return data
+end
+
+-- Fetch the item names. You will use these tables to populate your UI lists.
+local pet_names = GetSafeData(function() return Spawner:GetPets() end)
+local seed_names = GetSafeData(function() return Spawner:GetSeeds() end)
+local egg_names = GetSafeData(function() return Spawner:GetEggs() end)
+
+-- This is where you will write the code for your custom UI.
+local function BuildYourInterface()
+	
+	-- Clean up any old GUIs to prevent stacking
+	if PlayerGui:FindFirstChild("KawaiiSpawnerGUI") then
+		PlayerGui.KawaiiSpawnerGUI:Destroy()
+	end
+
+	-- State variables for the UI
+	local selected_item = { name = nil, type = nil, button = nil }
+	
+	-- Theme Colors & Fonts
+	local theme = {
+		Pink = Color3.fromRGB(255, 192, 203),
+		DarkPink = Color3.fromRGB(255, 182, 193),
+		HotPink = Color3.fromRGB(255, 105, 180),
+		LightPink = Color3.fromRGB(255, 240, 245),
+		Blue = Color3.fromRGB(173, 216, 230),
+		White = Color3.fromRGB(255, 255, 255),
+		DarkT
